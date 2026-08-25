@@ -63,3 +63,71 @@ void convertEnvironmentVariableStringToKeyValue(NSString *env, NSString **key, N
         return;
     }
 }
+
+//escape a string for safe embedding as a JSON string value
+// handles quotes, backslashes, and control characters (e.g. from process names/paths/args)
+NSString* escapeJSONString(NSString* string)
+{
+    //sanity check
+    if(nil == string)
+    {
+        return @"";
+    }
+
+    //escaped string
+    NSMutableString* escaped = [NSMutableString stringWithCapacity:string.length];
+
+    //process each (utf-16) character
+    for(NSUInteger i = 0; i < string.length; i++)
+    {
+        //current character
+        unichar character = [string characterAtIndex:i];
+
+        switch(character)
+        {
+            //backslash
+            case '\\':
+                [escaped appendString:@"\\\\"];
+                break;
+
+            //double quote
+            case '"':
+                [escaped appendString:@"\\\""];
+                break;
+
+            //newline
+            case '\n':
+                [escaped appendString:@"\\n"];
+                break;
+
+            //carriage return
+            case '\r':
+                [escaped appendString:@"\\r"];
+                break;
+
+            //tab
+            case '\t':
+                [escaped appendString:@"\\t"];
+                break;
+
+            default:
+
+                //remaining control characters
+                // escape as \u00XX
+                if(character < 0x20)
+                {
+                    [escaped appendFormat:@"\\u%04x", character];
+                }
+                //everything else
+                // append as-is
+                else
+                {
+                    [escaped appendFormat:@"%C", character];
+                }
+
+                break;
+        }
+    }
+
+    return escaped;
+}

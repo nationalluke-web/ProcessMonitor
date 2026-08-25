@@ -549,7 +549,7 @@ bail:
     [description appendString:@"\"process\":{"];
        
     //add pid, path, etc
-    [description appendFormat: @"\"pid\":%d,\"name\":\"%@\",\"path\":\"%@\",\"uid\":%d,",self.pid, self.name, self.path, self.uid];
+    [description appendFormat: @"\"pid\":%d,\"name\":\"%@\",\"path\":\"%@\",\"uid\":%d,",self.pid, escapeJSONString(self.name), escapeJSONString(self.path), self.uid];
    
     //add cpu type
     switch(self.architecture)
@@ -583,7 +583,7 @@ bail:
            if(0 == argument.length) continue;
            
            //add
-           [description appendFormat:@"\"%@\",", [argument stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""]];
+           [description appendFormat:@"\"%@\",", escapeJSONString(argument)];
        }
        
        //remove last ','
@@ -611,10 +611,10 @@ bail:
        
        //add all environment variables
        [self.environment enumerateKeysAndObjectsUsingBlock:^(NSString *key, NSString *value, BOOL * _Nonnull stop) {
-           //add key and encode double quotes
-           [description appendFormat:@"\"%@\":", [key stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""]];
+           //add key
+           [description appendFormat:@"\"%@\":", escapeJSONString(key)];
            //add value
-           [description appendFormat:@"\"%@\",", [value stringByReplacingOccurrencesOfString:@"\"" withString:@"\\\""]];
+           [description appendFormat:@"\"%@\",", escapeJSONString(value)];
        }];
        //remove last ','
        if(YES == [description hasSuffix:@","])
@@ -674,7 +674,7 @@ bail:
     else
     {
         //append
-        [description appendFormat:@"\"signingID\":\"%@\",", self.signingID];
+        [description appendFormat:@"\"signingID\":\"%@\",", escapeJSONString(self.signingID)];
     }
     
     //add team id
@@ -687,7 +687,7 @@ bail:
     else
     {
         //append
-        [description appendFormat:@"\"teamID\":\"%@\",", self.teamID];
+        [description appendFormat:@"\"teamID\":\"%@\",", escapeJSONString(self.teamID)];
     }
     
     //alloc string for cd hash
@@ -768,19 +768,19 @@ bail:
            
            //add each item
            [value enumerateObjectsUsingBlock:^(id obj, NSUInteger index, BOOL * _Nonnull stop) {
-               
+
                //add
-               [description appendFormat:@"\"%@\"", obj];
-               
+               [description appendFormat:@"\"%@\"", escapeJSONString([obj description])];
+
                //add ','
                if(index != ((NSArray*)value).count-1)
                {
                    //add
                    [description appendString:@","];
                }
-               
+
            }];
-           
+
            //terminate
            [description appendString:@"],"];
        }
@@ -789,7 +789,7 @@ bail:
        else
        {
            //add
-           [description appendFormat:@"\"%@\":\"%@\",", key, value];
+           [description appendFormat:@"\"%@\":\"%@\",", key, escapeJSONString([value description])];
        }
     }
 

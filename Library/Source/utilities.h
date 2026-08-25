@@ -16,5 +16,7 @@
 NSString* convertStringToken(es_string_token_t* stringToken);
 //convert environment variable string to two separate strings representing a key and a value
 void convertEnvironmentVariableStringToKeyValue(NSString *env, NSString **key, NSString **value);
+//escape a string for safe embedding as a JSON string value
+NSString* escapeJSONString(NSString* string);
 
 #endif /* utilities_h */
